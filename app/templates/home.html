@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Абитуриент РБ — Главная</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand">Абитуриент РБ</a>
+        <div class="nav-links">
+            <a href="/" class="nav-btn">Главная</a>
+            <a href="/calculator" class="nav-btn">Калькулятор баллов</a>
+            <a href="/universities" class="nav-btn">Справочник вузов</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%); color: white;">
+        <h1 style="font-size: 2.2rem; margin-bottom: 12px;">Единый навигатор абитуриента Беларуси</h1>
+        <p style="opacity: 0.85; max-width: 680px; margin: 0 auto 16px auto;">
+            Автоматический сбор проходных баллов, расчёт шансов поступления и подбор альтернативных специальностей по всей стране.
+        </p>
+        <div>
+            <span class="badge badge-city">Вузов в базе: {{ universities|length }}</span>
+            <span class="badge badge-city" style="margin-left: 8px;">Специальностей: {{ total_specs }}</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+            <div>
+                <span class="badge badge-city" style="margin-bottom: 12px;">Инструмент 1</span>
+                <h3 style="margin-bottom: 10px;">Калькулятор и анализ шансов</h3>
+                <p style="color: #475569; margin-bottom: 20px;">
+                    Введите ваши баллы ЦЭ/ЦТ и выберите профильные предметы. Система оценит шансы и подберёт альтернативы, если до выбранного вуза не хватает баллов.
+                </p>
+            </div>
+            <a href="/calculator" class="btn btn-full">Перейти в калькулятор &rarr;</a>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+            <div>
+                <span class="badge badge-city" style="margin-bottom: 12px;">Инструмент 2</span>
+                <h3 style="margin-bottom: 10px;">Справочник вузов Беларуси</h3>
+                <p style="color: #475569; margin-bottom: 20px;">
+                    Каталог университетов всех областей Беларуси с описанием факультетов и прямыми ссылками на официальные сайты приёмных комиссий.
+                </p>
+            </div>
+            <a href="/universities" class="btn btn-full">Открыть справочник вузов &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<footer style="text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem;">
+    Абитуриент РБ · Система анализа проходных баллов | <a href="/admin" style="color: #64748b;">Вход для администратора</a>
+</footer>
+
+</body>
+</html>

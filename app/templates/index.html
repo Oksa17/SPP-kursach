@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор шансов — Абитуриент РБ</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand">Абитуриент РБ</a>
+        <div class="nav-links">
+            <a href="/" class="nav-btn">Главная</a>
+            <a href="/calculator" class="nav-btn">Калькулятор баллов</a>
+            <a href="/universities" class="nav-btn">Справочник вузов</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <h3 style="margin: 0;">Калькулятор абитуриента</h3>
+            <button type="button" class="btn btn-outline" style="padding: 8px 14px; font-size: 0.9rem;" onclick="toggleCalc()">
+                Посчитать сумму по сертификатам ЦЭ/ЦТ
+            </button>
+        </div>
+
+        <div id="miniCalc" style="display: none; background: #eef2ff; padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+            <div class="form-grid">
+                <div>
+                    <label>ЦЭ/ЦТ 1 (до 100)</label>
+                    <input type="number" id="c1" min="0" max="100" value="80" oninput="calcTotal()">
+                </div>
+                <div>
+                    <label>ЦЭ/ЦТ 2 (до 100)</label>
+                    <input type="number" id="c2" min="0" max="100" value="78" oninput="calcTotal()">
+                </div>
+                <div>
+                    <label>Язык (до 100)</label>
+                    <input type="number" id="c3" min="0" max="100" value="82" oninput="calcTotal()">
+                </div>
+                <div>
+                    <label>Аттестат (напр. 8.8)</label>
+                    <input type="number" step="0.1" id="att" min="1" max="10" value="8.8" oninput="calcTotal()">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-full" onclick="calcTotal()">Подставить</button>
+                </div>
+            </div>
+        </div>
+
+        <form action="/check" method="post" class="form-grid">
+            <div>
+                <label>Итоговый балл</label>
+                <input type="number" id="totalScoreInput" name="score" min="100" max="400" value="{{ user_score if user_score else '' }}" placeholder="328" required>
+            </div>
+            <div>
+                <label>Предмет 1</label>
+                <select name="subject_1">
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}" {% if subject_1 == subj %}selected{% endif %}>{{ subj }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Предмет 2</label>
+                <select name="subject_2">
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}" {% if subject_2 == subj %}selected{% endif %}>{{ subj }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Форма обучения</label>
+                <select name="study_form">
+                    <option value="Все" {% if selected_form == 'Все' %}selected{% endif %}>Бюджет и платная</option>
+                    <option value="Бюджет" {% if selected_form == 'Бюджет' %}selected{% endif %}>Только бюджет</option>
+                    <option value="Платная" {% if selected_form == 'Платная' %}selected{% endif %}>Только платная</option>
+                </select>
+            </div>
+            <div>
+                <label>Город</label>
+                <select name="city">
+                    <option value="Все" {% if selected_city == 'Все' %}selected{% endif %}>Все города РБ</option>
+                    {% for c in cities %}
+                    <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Статус</label>
+                <select name="status_filter">
+                    <option value="Все" {% if selected_status == 'Все' %}selected{% endif %}>Все статусы</option>
+                    <option value="Проходишь" {% if selected_status == 'Проходишь' %}selected{% endif %}>Проходишь</option>
+                    <option value="На грани" {% if selected_status == 'На грани' %}selected{% endif %}>На грани</option>
+                    <option value="Не проходишь" {% if selected_status == 'Не проходишь' %}selected{% endif %}>Не проходишь</option>
+                </select>
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <button type="submit" class="btn btn-full">Подобрать специальности и оценить шансы</button>
+            </div>
+        </form>
+    </div>
+    {% if analytics %}
+    <div class="grid-4" style="text-align: center;">
+        <div class="card" style="margin-bottom: 0; padding: 18px;">
+            <small style="color: #64748b;">Доступно вариантов</small>
+            <h2 style="color: #4338ca; margin-top: 4px;">{{ analytics.accessible }} из {{ analytics.total }}</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px;">
+            <small style="color: #64748b;">Минимальный балл</small>
+            <h2 style="color: #166534; margin-top: 4px;">{{ analytics.min_score }}</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px;">
+            <small style="color: #64748b;">Средний балл по РБ</small>
+            <h2 style="color: #312e81; margin-top: 4px;">{{ analytics.avg_score }}</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px;">
+            <small style="color: #64748b;">Максимальный конкурс</small>
+            <h2 style="color: #991b1b; margin-top: 4px;">{{ analytics.max_score }}</h2>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if has_failed and recommendations %}
+    <div class="cluster-box">
+        <h4 style="color: #312e81; margin-bottom: 8px;">Ассоциативный кластер: куда вы проходите с вашими предметами</h4>
+        <p style="margin-bottom: 10px;">На некоторые специальности баллов не хватает, но с предметами <strong>{{ subject_1 }} и {{ subject_2 }}</strong> (ваш балл: <strong>{{ user_score }}</strong>) вы можете поступить сюда:</p>
+        <ul style="padding-left: 20px;">
+            {% for rec in recommendations %}
+            <li style="margin-bottom: 6px;">
+                <strong>{{ rec.spec.university.name }}</strong> ({{ rec.spec.university.city }}) — {{ rec.spec.name }}
+                [<strong>{{ rec.spec.study_form }}</strong>]
+                (балл: <strong>{{ rec.spec.passing_score }}</strong>, <span class="badge badge-{{ rec.badge }}">{{ rec.status }}</span>)
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if results is defined %}
+        {% if results %}
+        <h3 style="margin-bottom: 16px;">Результаты анализа (ваш балл: {{ user_score }}):</h3>
+        <div style="overflow-x: auto; margin-bottom: 24px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Вуз и город</th>
+                        <th>Специальность</th>
+                        <th>Форма</th>
+                        <th>Предметы</th>
+                        <th>Проходной</th>
+                        <th>Разница</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                    <tr>
+                        <td><strong>{{ item.spec.university.name }}</strong><br><small style="color: #64748b;">{{ item.spec.university.city }}</small></td>
+                        <td><strong>{{ item.spec.name }}</strong><br><small style="color: #64748b;">{{ item.spec.faculty }}</small></td>
+                        <td><span class="badge badge-city">{{ item.spec.study_form }}</span></td>
+                        <td>{{ item.spec.subject_1 }} / {{ item.spec.subject_2 }}</td>
+                        <td style="font-weight: 800; color: #4338ca;">{{ item.spec.passing_score }}</td>
+                        <td style="font-weight: 600;">{{ item.diff }}</td>
+                        <td><span class="badge badge-{{ item.badge }}">{{ item.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="cluster-box">По выбранным параметрам записей пока нет. Попробуйте изменить форму обучения или город.</div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script>
+    function toggleCalc() {
+        const block = document.getElementById("miniCalc");
+        block.style.display = block.style.display === "none" ? "block" : "none";
+    }
+    function calcTotal() {
+        const c1 = parseFloat(document.getElementById("c1").value) || 0;
+        const c2 = parseFloat(document.getElementById("c2").value) || 0;
+        const c3 = parseFloat(document.getElementById("c3").value) || 0;
+        const att = parseFloat(document.getElementById("att").value) || 0;
+        document.getElementById("totalScoreInput").value = Math.round(c1 + c2 + c3 + att * 10);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Справочник вузов РБ</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand">Абитуриент РБ</a>
+        <div class="nav-links">
+            <a href="/" class="nav-btn">Главная</a>
+            <a href="/calculator" class="nav-btn">Калькулятор баллов</a>
+            <a href="/universities" class="nav-btn">Справочник вузов</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <h2 style="margin-bottom: 8px;">Университеты Республики Беларусь</h2>
+        <p style="color: #475569; margin-bottom: 16px;">Найдите нужный вуз по названию или городу и перейдите на его официальный сайт.</p>
+        <input type="text" id="uniSearch" placeholder="Поиск (например: Брест, БГУ, медицинский)..." onkeyup="filterUnis()">
+    </div>
+
+    <div class="grid-3" id="uniGrid">
+        {% for u in universities %}
+        <div class="card uni-item" data-search="{{ u.name|lower }} {{ u.city|lower }} {{ u.description|lower }}" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 12px;">
+                    <h4 style="margin: 0;">{{ u.name }}</h4>
+                    <span class="badge badge-city">{{ u.city }}</span>
+                </div>
+                <p style="color: #475569; font-size: 0.92rem; margin-bottom: 16px;">{{ u.description }}</p>
+            </div>
+            <div>
+                <div style="margin-bottom: 12px; font-size: 0.85rem; color: #4338ca; font-weight: 600;">
+                    Специальностей в базе: {{ u.specialties|length }}
+                </div>
+                <a href="{{ u.website }}" target="_blank" class="btn btn-full">Сайт приёмной комиссии &rarr;</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function filterUnis() {
+        const q = document.getElementById("uniSearch").value.toLowerCase();
+        document.querySelectorAll(".uni-item").forEach(card => {
+            card.style.display = card.getAttribute("data-search").includes(q) ? "flex" : "none";
+        });
+    }
+</script>
+</body>
+</html>

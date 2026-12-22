@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление БД — Абитуриент РБ</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand">Абитуриент РБ · Администрирование</a>
+        <div class="nav-links">
+            <a href="/" class="nav-btn">Вернуться на сайт</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    {% if message %}
+    <div class="cluster-box" style="font-weight: 600; color: #1e1b4b;">{{ message }}</div>
+    {% endif %}
+
+    <div class="card">
+        <h3 style="margin-bottom: 8px;">1. Автоматический сбор данных (Парсеры)</h3>
+        <p style="color: #475569; margin-bottom: 16px;">Запускает парсеры БГУ и БрГТУ, нормализует данные и обновляет баллы в базе SQLite без дубликатов.</p>
+        <form action="/admin/parse" method="post">
+            <button type="submit" class="btn">Запустить парсинг БГУ и БрГТУ</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 16px;">2. Ручное добавление вуза или специальности</h3>
+        <form action="/admin/add" method="post" class="form-grid">
+            <div>
+                <label>Название вуза</label>
+                <input type="text" name="university_name" placeholder="Например: БГМУ" required>
+            </div>
+            <div>
+                <label>Город</label>
+                <input type="text" name="city" placeholder="Например: Минск" required>
+            </div>
+            <div>
+                <label>Факультет</label>
+                <input type="text" name="faculty" placeholder="Например: Лечебный" required>
+            </div>
+            <div>
+                <label>Специальность</label>
+                <input type="text" name="specialty_name" placeholder="Например: Педиатрия" required>
+            </div>
+            <div>
+                <label>Форма обучения</label>
+                <select name="study_form">
+                    <option value="Бюджет">Бюджет</option>
+                    <option value="Платная">Платная</option>
+                </select>
+            </div>
+            <div>
+                <label>Предмет 1</label>
+                <select name="subject_1">
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}">{{ subj }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Предмет 2</label>
+                <select name="subject_2">
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}">{{ subj }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Проходной балл</label>
+                <input type="number" name="passing_score" min="100" max="400" placeholder="365" required>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-full">Сохранить в БД</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
